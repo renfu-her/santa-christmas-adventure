@@ -114,6 +114,22 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: real frame-by-frame run cycles.
+  In Pixar style, Santa's run is now the 8-frame run-cycle sheet
+  (frame changes are driven by distance travelled, left-facing flips,
+  idle holds frame 1; the earlier code sway is removed on this path),
+  and all seven small enemies play their own 4-frame sheets (snowman/
+  gingerbread/tree walk cycles by distance, stocking/gift-box air
+  cycles while pouncing, bell flight cycle looping, candy-cane slow
+  idle sway/throw cycle). Sheets are chroma-keyed and sliced at load,
+  each frame bottom-aligned to its hitbox so frames do not jump.
+  Jump/climb/roll keep the single images, bosses keep their single
+  image plus code animation, and pixel style and physics are
+  unchanged. Verified by recomputing the exact keying/slicing on the
+  embedded images (all 36 frames intact) and by live probes showing
+  the sheet artwork in game; a held-key running capture was not
+  obtainable with the probe tools, so mid-run frame pairs were not
+  screenshot-verified.
 - **2026-12-26 (no version change)**: running sway. In Pixar style,
   Santa and moving ground enemies now rock side to side while they
   run — a ±6.6° tilt around the feet, synced to stride and speed,
