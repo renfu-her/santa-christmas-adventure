@@ -114,6 +114,14 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: the gift-ending scene now uses a
+  drawn illustration instead of the hand-drawn SVG. Ren asked for a
+  comic-style image of the game's own Santa (same red suit, white
+  beard and hat design), generated as a picture first and then embedded:
+  Santa holding the green gift box with a gold bow against a dark-blue
+  night background, inlined as a data URI so the game stays a single
+  HTML file. Title, speech bubble, DEMO marker, "收下禮物" button and
+  the rest of the ending flow are unchanged.
 - **2026-12-26 (no version change)**: comic-style gift ending and an
   ending DEMO preview. Beating the final boss (level 5, Krampus) now
   first shows a comic-style illustration scene, separate from the
