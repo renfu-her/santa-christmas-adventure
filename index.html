@@ -69,6 +69,21 @@
   .ctrls{font-size:13px;color:#aeb8cc;line-height:1.7;}
   .ctrls b{color:#fff;background:#39445f;border-radius:5px;padding:0 6px;font-weight:600;}
   .bosslist{font-size:13.5px;color:#c9d2e2;line-height:1.65;}
+  /* 漫畫風送禮結尾畫面 */
+  .bubble{
+    position:relative;background:#fff;color:#26314a;border-radius:16px;padding:10px 20px;
+    font-weight:700;font-size:clamp(15px,2.4vw,20px);line-height:1.55;max-width:520px;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);margin:6px 0 14px;
+  }
+  .bubble:after{
+    content:"";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);
+    border:7px solid transparent;border-top:12px solid #fff;border-bottom:0;
+  }
+  .giftArt{width:min(540px,94%);margin:2px auto;animation:bob 3s ease-in-out infinite;}
+  .giftArt svg{width:100%;height:auto;display:block;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  #demoTag{color:var(--gold);font-weight:700;letter-spacing:1px;}
+  .giftDemoTag{color:var(--gold);font-weight:700;font-size:14px;letter-spacing:2px;margin:0;}
   /* Ending */
   #congrats{
     font-size:clamp(30px,6.5vw,64px);font-weight:900;color:var(--gold);letter-spacing:2px;margin:0;
@@ -84,7 +99,7 @@
   @keyframes pop{from{transform:scale(.2);opacity:0;}to{transform:scale(1);opacity:1;}}
   @keyframes fadein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
   @media (prefers-reduced-motion: reduce){
-    #congrats,#winner,#credits,#endstats,#endbtns{animation:none;}
+    #congrats,#winner,#credits,#endstats,#endbtns,.giftArt{animation:none;}
   }
   /* Touch */
   #touch{display:none;justify-content:space-between;gap:8px;margin-top:10px;user-select:none;-webkit-user-select:none;}
@@ -143,6 +158,7 @@
         <button class="tgl" id="m-sfx">角色聲音 <span class="st">開</span></button>
       </div>
       <button class="btn" id="startBtn">▶ 開始送禮物</button>
+      <button class="btn ghost" id="demoBtn">🎬 結局 DEMO 預覽</button>
       <p class="bosslist">第 1 關 雪原村莊・巨型雪人王　｜　第 2 關 薑餅屋森林・薑餅巨人<br/>
       第 3 關 聖誕市集・聖誕樹魔王　｜　第 4 關 玩具工廠・胡桃鉗國王　｜　第 5 關 北極禮物倉庫・坎卜斯</p>
       <p class="ctrls">
@@ -175,10 +191,86 @@
       <button class="btn" id="nextBtn">下一關 ▶</button>
     </div>
 
+    <!-- 漫畫風送禮結尾（只在打倒最後 BOSS 後／DEMO 預覽時出現） -->
+    <div class="overlay hidden" id="giftMenu">
+      <h2>🎅 最後一份禮物</h2>
+      <p class="giftDemoTag hidden" id="giftDemoTag">★ DEMO 預覽 ★</p>
+      <div class="bubble">這份禮物，送給你！<br/>謝謝你陪我送完所有的禮物。</div>
+      <div class="giftArt" role="img" aria-label="漫畫風聖誕老公公雙手捧著一份包裝精美的禮物盒，送給玩家">
+        <svg viewBox="0 0 560 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 背景光暈與星光 -->
+          <circle cx="280" cy="196" r="172" fill="#2c3a58"/>
+          <circle cx="280" cy="196" r="172" fill="none" stroke="#e8b64c" stroke-width="3" stroke-dasharray="4 10" opacity="0.7"/>
+          <g fill="#ffe9a8">
+            <path d="M84 84 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z"/>
+            <path d="M462 66 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+            <path d="M486 210 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+            <path d="M66 226 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+            <circle cx="120" cy="150" r="3"/><circle cx="448" cy="140" r="3"/><circle cx="404" cy="300" r="3"/><circle cx="150" cy="306" r="3"/>
+          </g>
+          <ellipse cx="280" cy="362" rx="150" ry="12" fill="#141a28" opacity="0.55"/>
+          <!-- 身體：紅色大衣 -->
+          <path d="M188 372 L204 238 Q280 214 356 238 L372 372 Z" fill="#c8402f"/>
+          <path d="M188 372 L204 238 Q280 214 356 238 L372 372 Z" fill="none" stroke="#8e2a1e" stroke-width="4"/>
+          <path d="M262 226 L298 226 L300 372 L260 372 Z" fill="#f7f3e8"/>
+          <rect x="196" y="316" width="168" height="18" rx="6" fill="#3a2c20"/>
+          <rect x="262" y="312" width="36" height="26" rx="5" fill="#e8b64c" stroke="#a87c22" stroke-width="3"/>
+          <!-- 頭 -->
+          <circle cx="280" cy="148" r="64" fill="#ffd9b3"/>
+          <!-- 鬍子 -->
+          <path d="M216 158 Q218 236 280 244 Q342 236 344 158 Q344 206 316 200 Q300 226 280 204 Q260 226 244 200 Q216 206 216 158 Z" fill="#fbfaf5" stroke="#d9d4c4" stroke-width="3"/>
+          <!-- 鼻子、臉頰、眼睛、笑嘴 -->
+          <ellipse cx="232" cy="158" rx="13" ry="8" fill="#f6a8a0" opacity="0.85"/>
+          <ellipse cx="328" cy="158" rx="13" ry="8" fill="#f6a8a0" opacity="0.85"/>
+          <circle cx="280" cy="152" r="11" fill="#f2a183"/>
+          <path d="M238 138 Q250 128 262 138" fill="none" stroke="#33302c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M298 138 Q310 128 322 138" fill="none" stroke="#33302c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M232 122 Q248 112 266 120" fill="none" stroke="#fbfaf5" stroke-width="8" stroke-linecap="round"/>
+          <path d="M294 120 Q312 112 328 122" fill="none" stroke="#fbfaf5" stroke-width="8" stroke-linecap="round"/>
+          <path d="M266 178 Q280 190 294 178" fill="none" stroke="#b06a4a" stroke-width="4" stroke-linecap="round"/>
+          <!-- 帽子 -->
+          <path d="M216 128 Q226 62 306 56 Q366 62 344 116 Q356 84 384 92 Q398 96 392 112 Q388 126 366 124 Q340 122 330 104 L322 118 Q280 100 216 128 Z" fill="#c8402f" stroke="#8e2a1e" stroke-width="4"/>
+          <rect x="210" y="118" width="142" height="24" rx="12" fill="#fbfaf5"/>
+          <circle cx="388" cy="118" r="15" fill="#fbfaf5" stroke="#d9d4c4" stroke-width="3"/>
+          <!-- 手臂：雙手向前捧禮物 -->
+          <path d="M206 252 Q168 282 208 306 L226 282 Q214 262 206 252 Z" fill="#c8402f" stroke="#8e2a1e" stroke-width="4"/>
+          <path d="M354 252 Q392 282 352 306 L334 282 Q346 262 354 252 Z" fill="#c8402f" stroke="#8e2a1e" stroke-width="4"/>
+          <rect x="196" y="288" width="26" height="16" rx="8" fill="#fbfaf5" transform="rotate(38 209 296)"/>
+          <rect x="338" y="288" width="26" height="16" rx="8" fill="#fbfaf5" transform="rotate(-38 351 296)"/>
+          <!-- 禮物盒（漫畫風，精美包裝） -->
+          <g>
+            <rect x="214" y="282" width="132" height="72" rx="9" fill="#1f7a6d" stroke="#14534a" stroke-width="4"/>
+            <rect x="204" y="256" width="152" height="32" rx="9" fill="#27a08a" stroke="#14534a" stroke-width="4"/>
+            <rect x="268" y="256" width="24" height="98" fill="#e8b64c"/>
+            <rect x="214" y="306" width="132" height="10" fill="#e8b64c" opacity="0.85"/>
+            <path d="M280 254 Q238 224 226 244 Q216 260 244 262 Q268 262 280 254 Z" fill="#e8b64c" stroke="#a87c22" stroke-width="3"/>
+            <path d="M280 254 Q322 224 334 244 Q344 260 316 262 Q292 262 280 254 Z" fill="#e8b64c" stroke="#a87c22" stroke-width="3"/>
+            <circle cx="280" cy="254" r="9" fill="#c8402f" stroke="#8e2a1e" stroke-width="3"/>
+            <path d="M228 292 l6 0 M322 330 l6 0" stroke="#bfe8dd" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <!-- 捧禮物的雙手 -->
+          <circle cx="212" cy="312" r="13" fill="#ffd9b3" stroke="#e0aa7e" stroke-width="3"/>
+          <circle cx="348" cy="312" r="13" fill="#ffd9b3" stroke="#e0aa7e" stroke-width="3"/>
+          <!-- 禮物旁的愛心與閃光 -->
+          <g fill="#ff8fa3">
+            <path d="M168 236 q-6 -12 -18 -6 q-10 6 -4 16 q4 8 22 18 q18 -10 22 -18 q6 -10 -4 -16 q-12 -6 -18 6z" transform="scale(0.72) translate(64 96)"/>
+            <path d="M392 236 q-6 -12 -18 -6 q-10 6 -4 16 q4 8 22 18 q18 -10 22 -18 q6 -10 -4 -16 q-12 -6 -18 6z" transform="scale(0.6) translate(262 158)"/>
+          </g>
+          <g fill="#ffe066">
+            <path d="M196 210 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+            <path d="M356 196 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+          </g>
+        </svg>
+      </div>
+      <button class="btn" id="giftBtn">🎁 收下禮物 ▶</button>
+      <p class="ctrls">按任意鍵也可以繼續</p>
+    </div>
+
     <!-- 結尾 -->
     <div class="overlay hidden" id="endMenu">
       <p id="congrats">Congratulations!</p>
       <p id="winner">★ Winner ★</p>
+      <p id="demoTag" class="hidden">★ DEMO 預覽（以下為範例數字）★</p>
       <div id="credits">
         Game Design / Director — <b>Ren</b><br/>
         Programming / Pixel Art / Music — <b>阿晶 (Muse)</b><br/>
@@ -297,6 +389,7 @@ var state="menu"; // menu | playing | paused | clear | ending
 var level=1, score=0, giftsDelivered=0;
 var solids=[], oneways=[], ladders=[], pickups=[], enemies=[], projs=[], eprojs=[], parts=[], boxes=[];
 var boss=null, camX=0, frame=0, levelSeed=1, arenaLocked=false;
+var demoMode=false, giftAt=0; /* 結局 DEMO 預覽旗標／送禮畫面出現時間（防誤觸跳過） */
 var player=null;
 function newPlayer(){
   return {x:60,y:GROUND_Y-52,w:34,h:52,vx:0,vy:0,face:1,hearts:5,onGround:false,crouch:false,
@@ -598,6 +691,7 @@ function spawnParts(x,y,n,color){
 var keys={};
 var KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"jump",KeyW:"jump",ArrowDown:"down",KeyS:"down",KeyF:"attack",KeyQ:"weapon"};
 document.addEventListener("keydown",function(e){
+  if(state==="gift"){ proceedEnding(); return; } /* 送禮畫面：按任意鍵收下禮物，進結尾流程 */
   if(KEYMAP[e.code]){ keys[KEYMAP[e.code]]=true; e.preventDefault(); }
   if(e.code==="KeyQ"&&state==="playing"&&!e.repeat) switchWeapon();
   if((e.code==="Space"||e.code==="Escape")){
@@ -1065,10 +1159,10 @@ function updateHUD(){
     return '<span class="w'+(player.weapon===k?" cur":"")+((k!=="candy"&&player.ammo[k]<=0)?" empty":"")+'">'+w.name+" "+amt+"</span>";
   }).join("");
 }
-function show(id){ ["menu","pauseMenu","clearMenu","endMenu"].forEach(function(m){ document.getElementById(m).classList.toggle("hidden",m!==id); }); }
-function hideAll(){ ["menu","pauseMenu","clearMenu","endMenu"].forEach(function(m){ document.getElementById(m).classList.add("hidden"); }); }
+function show(id){ ["menu","pauseMenu","clearMenu","endMenu","giftMenu"].forEach(function(m){ document.getElementById(m).classList.toggle("hidden",m!==id); }); }
+function hideAll(){ ["menu","pauseMenu","clearMenu","endMenu","giftMenu"].forEach(function(m){ document.getElementById(m).classList.add("hidden"); }); }
 function startLevel(lv,keepScore){
-  level=lv;
+  level=lv; demoMode=false;
   var ammo=player.ammo, wpn=player.weapon;
   player=newPlayer();
   if(keepScore){ player.ammo=ammo; if(wpn!=="candy"&&ammo[wpn]>0)player.weapon=wpn; }
@@ -1084,15 +1178,33 @@ function restartLevel(full){
   player.hearts=full?5:hp;
   updateHUD();
 }
+/* 漫畫風送禮結尾畫面：只在打倒第 5 關最後 BOSS（或主選單 DEMO 預覽）時出現，
+   玩家收下禮物後才進原本的 Congratulations! → Winner → 製作人員名單流程 */
+function showGiftScene(demo){
+  demoMode=demo; state="gift"; giftAt=Date.now(); stopMusic();
+  document.getElementById("giftDemoTag").classList.toggle("hidden",!demo);
+  show("giftMenu");
+}
+function proceedEnding(){
+  if(state!=="gift")return;
+  if(Date.now()-giftAt<500)return; /* 防剛出現就被連打按鍵跳過 */
+  state="ending";
+  if(demoMode){
+    document.getElementById("finalScore").textContent="12,500";
+    document.getElementById("finalGifts").textContent="42";
+  }else{
+    document.getElementById("finalScore").textContent=score;
+    document.getElementById("finalGifts").textContent=giftsDelivered;
+  }
+  document.getElementById("demoTag").classList.toggle("hidden",!demoMode);
+  show("endMenu");
+  for(var i=0;i<3;i++)(function(k){ setTimeout(function(){ spawnParts(player.x+40,player.y-40,24,k%2?"#ffe066":"#ffffff"); },k*350); })(i);
+}
 function levelCleared(){
   if(state!=="playing")return;
   stopMusic();
-  if(level>=5){ state="ending";
-    document.getElementById("finalScore").textContent=score;
-    document.getElementById("finalGifts").textContent=giftsDelivered;
-    show("endMenu");
-    for(var i=0;i<3;i++)(function(k){ setTimeout(function(){ spawnParts(player.x+40,player.y-40,24,k%2?"#ffe066":"#ffffff"); },k*350); })(i);
-  }else{
+  if(level>=5){ showGiftScene(false); }
+  else{
     state="clear";
     document.getElementById("clearTitle").textContent="🎉 第 "+level+" 關完成！";
     document.getElementById("clearText").textContent=LEVELS[level-1].boss+" 被打倒了！禮物送出去囉，前往下一關："+LEVELS[level].name;
@@ -1101,7 +1213,7 @@ function levelCleared(){
 }
 function pauseGame(){ if(state!=="playing")return; state="paused"; show("pauseMenu"); stopMusic(); syncToggles(); }
 function resumeGame(){ if(state!=="paused")return; hideAll(); state="playing"; startMusic(); }
-function goMenu(){ state="menu"; show("menu"); stopMusic(); boss=null; updateBossBar(); syncToggles(); }
+function goMenu(){ state="menu"; demoMode=false; show("menu"); stopMusic(); boss=null; updateBossBar(); syncToggles(); }
 
 /* 開關 */
 function syncToggles(){
@@ -1120,6 +1232,8 @@ bindToggle("m-auto","auto"); bindToggle("p-auto","auto");
 bindToggle("m-music","music"); bindToggle("p-music","music");
 bindToggle("m-sfx","sfx"); bindToggle("p-sfx","sfx");
 document.getElementById("startBtn").addEventListener("click",function(){ ac(); score=0; giftsDelivered=0; startLevel(1,false); });
+document.getElementById("demoBtn").addEventListener("click",function(){ ac(); showGiftScene(true); }); /* 結局 DEMO：直接預覽送禮畫面→Winner 流程，不影響遊玩進度 */
+document.getElementById("giftBtn").addEventListener("click",function(){ ac(); giftAt=0; proceedEnding(); });
 document.getElementById("resumeBtn").addEventListener("click",resumeGame);
 document.getElementById("restartBtn").addEventListener("click",function(){ startLevel(level,true); });
 document.getElementById("quitBtn").addEventListener("click",goMenu);
@@ -1151,6 +1265,10 @@ window.SANTA_GAME={
   testSeeds:function(n){ var ok=0; for(var i=0;i<n;i++){ if(genLevel(1,1000+i*137)) ok++; } genLevelSafe(level,levelSeed); return ok+"/"+n; },
   giveWeapon:giveWeapon, switchWeapon:switchWeapon, attack:attack,
   hurtPlayer:hurtPlayer, spawnBoss:spawnBoss, hurtBoss:hurtBoss, spawnBossDrop:spawnBossDrop,
+  showGiftScene:showGiftScene, proceedEnding:proceedEnding, levelCleared:levelCleared,
+  setLevel:function(l){ level=l; }, get demoMode(){return demoMode;},
+  giftVisible:function(){ return !document.getElementById("giftMenu").classList.contains("hidden"); },
+  endVisible:function(){ return !document.getElementById("endMenu").classList.contains("hidden"); },
   counts:function(){ return {enemies:enemies.length,pickups:pickups.length,oneways:oneways.length,ladders:ladders.length,
     preBoss:pickups.some(function(p){return p.preBoss;})}; }
 };

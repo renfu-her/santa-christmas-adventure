@@ -114,6 +114,18 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: comic-style gift ending and an
+  ending DEMO preview. Beating the final boss (level 5, Krampus) now
+  first shows a comic-style illustration scene, separate from the
+  pixel art: a large Santa holding a beautifully wrapped gift box
+  with a gold bow, with the speech bubble "這份禮物，送給你！謝謝你陪
+  我送完所有的禮物。" Pressing any key or the "收下禮物" button then
+  continues into the usual Congratulations! → Winner → credits flow
+  with the real score. Levels 1–4 do not show this scene. The main
+  menu also has a "🎬 結局 DEMO 預覽" button that plays the whole
+  ending flow (gift scene → Winner → credits) with clearly marked
+  sample numbers (DEMO), without playing through the game and without
+  affecting normal progress.
 - **2026-12-26 (no version change)**: full-screen boss arenas, boss
   drops, and longer levels. The boss arena is now one full screen
   (960px): entering a boss fight locks the camera on the arena so the
