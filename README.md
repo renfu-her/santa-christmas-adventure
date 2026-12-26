@@ -114,6 +114,25 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: mobile UI pass. The nine touch
+  buttons are now 58px round buttons (52px on very narrow screens,
+  54px in landscape) in fixed grid groups that cannot overflow or
+  crowd each other: in portrait they sit in their own area below the
+  game; in short landscape screens they float semi-transparent at the
+  bottom corners while the stage scales by available height, keeping
+  16:9 with no page scroll. The HUD wraps on narrow screens (hearts/
+  level/score/gifts on one line, weapons as small tags on the next).
+  Menus and panels (main, pause, fail, level clear, Winner) become
+  full-screen overlays on phones with scrollable content and ≥48px
+  buttons. The viewport locks zoom, the canvas and touch area use
+  touch-action:none, and play-time swipes, double-taps and long
+  presses no longer scroll, zoom or open menus; touch handling uses
+  press counting with pointer capture so combined buttons (roll/down,
+  climb/jump) do not cancel each other and keys never stick, including
+  after switching apps. Desktop keyboard play and game logic are
+  unchanged. Verified from source measurements and layout math at
+  390px/360px widths; the audit's own portrait/landscape screenshots
+  were still to be eyeballed when this entry was written.
 - **2026-12-26 (no version change)**: Mario-style death, more
   enemies, style toggle removed. When Santa's hearts reach zero the
   game freezes for about half a second (enemies, boss, bullets and

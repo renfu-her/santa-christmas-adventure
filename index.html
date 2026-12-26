@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>聖誕老公公大冒險</title>
@@ -13,11 +13,13 @@
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
+  html{overscroll-behavior:none;}
   body{
     background:#12151d; color:var(--ink);
     font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
     -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden; overscroll-behavior:none;
   }
   button{min-height:2.25rem;}
   .wrap{max-width:1180px;margin:0 auto;padding:10px 12px 16px;}
@@ -42,6 +44,7 @@
   canvas{
     display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1a2233;
     border:3px solid var(--line);border-radius:10px;image-rendering:pixelated;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   }
   .overlay{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -100,35 +103,91 @@
   @media (prefers-reduced-motion: reduce){
     #congrats,#winner,#credits,#endstats,#endbtns,.giftArt{animation:none;}
   }
-  /* Touch */
-  #touch{display:none;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;user-select:none;-webkit-user-select:none;}
-  #touch .grp{display:flex;gap:8px;}
-  .tbtn{
-    width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);
-    color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer;flex:none;
+  /* Touch：直向時在畫面下方獨立一區（不遮遊戲畫面），橫向矮螢幕時改浮在畫面下緣兩側 */
+  #touch{
+    display:none;justify-content:space-between;align-items:start;gap:10px;
+    margin-top:10px;padding:10px;
+    background:rgba(29,36,51,.88);border:2px solid var(--line);border-radius:14px;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;
+    position:sticky;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);z-index:30;
   }
-  .tbtn:active{background:var(--red);}
-  .tbtn.small{width:42px;height:42px;font-size:13px;border-radius:12px;}
-  @media (pointer:coarse){ #touch{display:flex;} }
-  #touch .grp{gap:6px;flex-wrap:wrap;}
-  /* 手機：主選單精簡，完整落在 16:9 畫面內不裁切 */
+  #touch .grp{display:grid;gap:10px;}
+  #touch .grp.left{grid-template-columns:repeat(2,58px);}
+  #touch .grp.right{grid-template-columns:repeat(3,58px);}
+  #touch .grp.right .atk{grid-column:2;}
+  .tbtn{
+    appearance:none;-webkit-appearance:none;padding:0;margin:0;font-family:inherit;
+    width:58px;height:58px;min-width:58px;min-height:58px;border-radius:50%;
+    border:2px solid rgba(122,138,175,.85);background:rgba(38,47,69,.82);
+    color:#fff;font-size:20px;font-weight:700;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    touch-action:none;cursor:pointer;flex:none;
+  }
+  .tbtn.txt{font-size:14px;letter-spacing:1px;}
+  .tbtn:active,.tbtn.on{background:var(--red);border-color:#ffb3ab;transform:scale(.94);}
+  @media (pointer:coarse), (hover:none) and (max-width:900px){ #touch{display:flex;} }
+  .touchhint{display:none;}
+  @media (pointer:coarse), (hover:none) and (max-width:900px){ .touchhint{display:block;} }
+  .btn,.tgl{touch-action:manipulation;}
+  /* 手機直向（窄螢幕）：HUD 分行排好、選單全螢幕可捲、字級維持可讀 */
   @media (max-width:600px){
-    /* 手機選單改全螢幕覆蓋，全部內容（含 5 關清單與操作說明）一次顯示完整 */
-    .overlay{position:fixed;inset:0;z-index:60;border-radius:0;padding:14px 12px;justify-content:center;overflow-y:auto;background:rgba(13,16,24,.97);}
-    .bosslist{display:block !important;font-size:11px;line-height:1.6;}
-    .overlay h1{font-size:20px;text-shadow:2px 2px 0 var(--red);margin-bottom:2px;}
-    .overlay h2{font-size:17px;margin-bottom:4px;}
-    .overlay p{font-size:11.5px;line-height:1.45;margin:3px 0;}
-    .ctrls{font-size:10.5px;line-height:1.55;}
-    .btn{font-size:15px;padding:7px 20px;margin:4px 2px;}
-    .btn.ghost{font-size:13px;padding:6px 12px;}
-    .tgl{padding:5px 10px;font-size:12.5px;min-height:2rem;}
-    .toggles{margin:4px 0;gap:5px;}
-    #hud{font-size:12.5px;padding:6px 8px;gap:4px 8px;}
-    #hud .hearts{font-size:15px;min-width:92px;}
-    #weapons{font-size:11px;gap:2px 6px;}
+    .wrap{padding:8px 8px 12px;}
+    /* 選單／面板改全螢幕覆蓋：safe center 避免內容高於螢幕時頂部被裁，超出可捲動 */
+    .overlay{position:fixed;inset:0;z-index:60;border-radius:0;
+      padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      justify-content:safe center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(13,16,24,.97);}
+    .bosslist{display:block !important;font-size:12px;line-height:1.6;}
+    .overlay h1{font-size:21px;text-shadow:2px 2px 0 var(--red);margin-bottom:2px;}
+    .overlay h2{font-size:18px;margin-bottom:4px;}
+    .overlay p{font-size:12.5px;line-height:1.5;margin:3px 0;}
+    .ctrls{font-size:12px;line-height:1.6;}
+    .btn{font-size:16px;padding:10px 22px;margin:5px 3px;min-height:48px;}
+    .btn.ghost{font-size:14px;padding:9px 14px;}
+    .tgl{padding:8px 12px;font-size:13px;min-height:44px;}
+    .toggles{margin:5px 0;gap:6px;}
+    /* HUD：第一行愛心＋關卡＋分數＋禮物，第二行武器列自動換行，不擠不溢出 */
+    #hud{font-size:13px;padding:6px 9px;gap:5px 10px;border-radius:8px;margin-bottom:6px;}
+    #hud .hearts{font-size:16px;min-width:0;letter-spacing:1px;}
+    #weapons{font-size:11.5px;gap:3px 5px;width:100%;}
+    #weapons .w{white-space:nowrap;background:rgba(255,255,255,.06);border-radius:6px;padding:1px 6px;}
+    #weapons .w.cur{background:var(--red);}
+    #bossbar .lbl{font-size:12.5px;}
     #congrats{font-size:26px;} #winner{font-size:34px;}
     #credits{font-size:12.5px;line-height:1.7;}
+    .foot{font-size:12px;}
+  }
+  /* 極窄直向（≤360px）：按鈕略縮但仍 ≥52px，左右群組不溢出 */
+  @media (max-width:360px){
+    #touch{padding:8px;gap:6px;}
+    #touch .grp{gap:8px;}
+    #touch .grp.left{grid-template-columns:repeat(2,52px);}
+    #touch .grp.right{grid-template-columns:repeat(3,52px);}
+    .tbtn{width:52px;height:52px;min-width:52px;min-height:52px;font-size:18px;}
+    .tbtn.txt{font-size:13px;}
+  }
+  /* 手機橫向（矮螢幕）：HUD 壓成一行、遊戲畫面依可用高度縮放維持 16:9、按鈕半透明浮在下緣兩側、說明文字收起，整頁不捲動 */
+  @media (orientation:landscape) and (max-height:540px){
+    .wrap{padding:6px 8px 8px;}
+    #hud{font-size:12.5px;padding:4px 9px;gap:3px 10px;margin-bottom:5px;}
+    #hud .hearts{font-size:15px;min-width:0;letter-spacing:1px;}
+    #weapons{font-size:11px;gap:2px 5px;}
+    #weapons .w{white-space:nowrap;}
+    #stage{width:min(100%, calc((100vh - 132px) * 16 / 9));width:min(100%, calc((100dvh - 132px) * 16 / 9));}
+    .foot{display:none;}
+    #touch{
+      position:fixed;left:0;right:0;z-index:40;
+      bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      margin:0;padding:6px calc(10px + env(safe-area-inset-left,0px)) 8px calc(10px + env(safe-area-inset-right,0px));
+      background:transparent;border:none;border-radius:0;pointer-events:none;
+    }
+    #touch .grp{gap:8px;}
+    #touch .grp.left{grid-template-columns:repeat(2,54px);}
+    #touch .grp.right{grid-template-columns:repeat(3,54px);}
+    .tbtn{width:54px;height:54px;min-width:54px;min-height:54px;font-size:19px;
+      background:rgba(38,47,69,.55);border-color:rgba(160,175,205,.6);pointer-events:auto;}
+    .tbtn.txt{font-size:13px;}
+    .tbtn:active,.tbtn.on{background:rgba(200,64,47,.85);}
+    .overlay{padding-top:calc(10px + env(safe-area-inset-top,0px));}
   }
   .foot{margin-top:10px;font-size:13px;color:#8d99b0;text-align:center;line-height:1.6;}
 </style>
@@ -160,6 +219,7 @@
       <button class="btn" id="startBtn">▶ 開始送禮物</button>
       <p class="bosslist">第 1 關 雪原村莊・巨型雪人王　｜　第 2 關 薑餅屋森林・薑餅巨人<br/>
       第 3 關 聖誕市集・聖誕樹魔王　｜　第 4 關 玩具工廠・胡桃鉗國王　｜　第 5 關 北極禮物倉庫・坎卜斯</p>
+      <p class="ctrls touchhint">📱 手機／平板：用畫面下方的按鈕玩——左手 ◀ ▶ 移動＋滾／下爬，右手 跳／打／上爬／武器／⏸ 暫停，兩手可以同時按。</p>
       <p class="ctrls">
         <b>A</b>/<b>D</b> 或 <b>←</b>/<b>→</b> 移動　<b>W</b>/<b>↑</b> 跳　<b>S</b>/<b>↓</b> 滾動前進（鑽低通道）<br/>
         梯子旁 <b>W</b>/<b>S</b> 上下爬　<b>F</b> 攻擊　<b>Q</b> 切換武器　<b>空白鍵</b>/<b>Esc</b> 暫停<br/>
@@ -231,20 +291,20 @@
     </div>
   </div>
 
-  <!-- 手機觸控 -->
-  <div id="touch">
-    <div class="grp">
-      <div class="tbtn" data-k="left">◀</div>
-      <div class="tbtn" data-k="right">▶</div>
-      <div class="tbtn" data-k="down">滾</div>
-      <div class="tbtn small" data-k="down">下爬</div>
+  <!-- 手機觸控：左群組移動／滾動／下爬，右群組上爬／武器／暫停／攻擊／跳 -->
+  <div id="touch" aria-label="觸控操作">
+    <div class="grp left">
+      <button type="button" class="tbtn" data-k="left" aria-label="向左移動">◀</button>
+      <button type="button" class="tbtn" data-k="right" aria-label="向右移動">▶</button>
+      <button type="button" class="tbtn txt" data-k="down" aria-label="滾動">滾</button>
+      <button type="button" class="tbtn txt" data-k="down" aria-label="往下爬梯子">下爬</button>
     </div>
-    <div class="grp">
-      <div class="tbtn small" data-k="jump">上爬</div>
-      <div class="tbtn small" data-k="weapon">武器</div>
-      <div class="tbtn" data-k="attack">打</div>
-      <div class="tbtn" data-k="jump">跳</div>
-      <div class="tbtn small" data-k="pause">⏸</div>
+    <div class="grp right">
+      <button type="button" class="tbtn txt" data-k="jump" aria-label="往上爬梯子">上爬</button>
+      <button type="button" class="tbtn txt" data-k="weapon" aria-label="切換武器">武器</button>
+      <button type="button" class="tbtn" data-k="pause" aria-label="暫停">⏸</button>
+      <button type="button" class="tbtn atk" data-k="attack" aria-label="攻擊">打</button>
+      <button type="button" class="tbtn" data-k="jump" aria-label="跳躍">跳</button>
     </div>
   </div>
 
@@ -880,16 +940,40 @@ document.addEventListener("keydown",function(e){
   ac();
 });
 document.addEventListener("keyup",function(e){ if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=false; });
+/* 觸控：同一個鍵有兩顆按鈕（滾／下爬共用 down、上爬／跳共用 jump），用計數避免先放開的那顆把還按著的鍵清掉；
+   pointer capture 讓手指滑出按鈕範圍也能正確收到放開，不卡鍵 */
+var touchCount={};
+function touchSet(k,delta){
+  touchCount[k]=Math.max(0,(touchCount[k]||0)+delta);
+  keys[k]=touchCount[k]>0;
+}
 document.querySelectorAll(".tbtn").forEach(function(b){
-  var k=b.getAttribute("data-k");
+  var k=b.getAttribute("data-k"), held=false;
   function dn(e){ e.preventDefault(); ac();
+    if(held) return;
     if(state==="dying"||state==="gameover") return; /* 失敗演出／面板期間觸控不干擾 */
     if(k==="weapon"){ if(state==="playing")switchWeapon(); return; }
     if(k==="pause"){ if(state==="playing")pauseGame(); else if(state==="paused")resumeGame(); return; }
-    keys[k]=true; }
-  function up(e){ e.preventDefault(); keys[k]=false; }
+    held=true; b.classList.add("on"); touchSet(k,1);
+    try{ b.setPointerCapture(e.pointerId); }catch(err){}
+  }
+  function up(e){ if(e) e.preventDefault();
+    if(!held) return; held=false; b.classList.remove("on"); touchSet(k,-1);
+  }
   b.addEventListener("pointerdown",dn); b.addEventListener("pointerup",up);
-  b.addEventListener("pointerleave",up); b.addEventListener("pointercancel",up);
+  b.addEventListener("pointercancel",up); b.addEventListener("lostpointercapture",function(){ up(null); });
+  b.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+});
+/* 遊玩中鎖住頁面：滑動不捲頁、雙擊不放大、長按不跳選單（選單面板內仍可捲動看完整內容） */
+document.addEventListener("touchmove",function(e){
+  if(state==="playing" && !e.target.closest(".overlay")) e.preventDefault();
+},{passive:false});
+document.addEventListener("dblclick",function(e){ e.preventDefault(); },{passive:false});
+document.addEventListener("gesturestart",function(e){ e.preventDefault(); });
+canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+window.addEventListener("blur",function(){ /* 切換 App／分頁回來不卡鍵 */
+  Object.keys(touchCount).forEach(function(k){ touchCount[k]=0; keys[k]=false; });
+  document.querySelectorAll(".tbtn.on").forEach(function(b){ b.classList.remove("on"); });
 });
 
 /* ================= 更新 ================= */
