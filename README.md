@@ -114,6 +114,22 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: fixed three "cannot get through"
+  spots found in playtesting. Dropping through a one-way platform no
+  longer gets intercepted by the ladder on that platform (about 45% of
+  platforms have a ladder in the middle): during a drop-through you
+  cannot enter climbing, and platform collision only returns once you
+  have fully left the platform top; stacked platforms drop through
+  together, and holding ↓ then pressing jump, or pressing both at once,
+  both work. Low shelters are now a top beam with a 34px crawl gap
+  underneath, so crouch-crawling really fits through (standing is
+  blocked, and you cannot stand up inside); crawling past the bottom of
+  a ladder no longer gets captured by the climbing state either. Large
+  obstacles only spawn where the main route stays connected, and level
+  validation now includes the beams, the crawl gaps and a full
+  main-route walk. Verified with real physics simulation: 200 level
+  validations (5 levels × 40 seeds), 1,114 drop-throughs, 40 crawl
+  tunnels and 15 main-route walks, all passing.
 - **2026-12-26 — v0.1.0**: first release. 16:9 side-scroller with
   run/jump/climb/crawl and stomping, 5 hearts, cookie and milk healing,
   weapon Auto on by default with an off switch, unbreakable starting
