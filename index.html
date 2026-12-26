@@ -1013,11 +1013,11 @@ function drawSanta(p){
     var pkey=p.climbing?"santaClimb":(p.crouch?"santaRoll":(!p.onGround?"santaJump":"santaRun"));
     var pspr=pixarSprites[pkey]||pixarSprites.santaRun;
     if(pspr){
-      var dh,pbob=0,prot=0,spin=false;
+      var dh,pbob=0,prot=0,spin=false,psway=0;
       if(p.climbing){ dh=p.h*1.18; prot=Math.sin(p.climbF*0.45)*0.055; pbob=(p.climbF%14<7)?0:-1.8; }
       else if(p.crouch){ dh=p.h+12; spin=true; }
       else if(!p.onGround){ dh=p.h*1.24; pbob=-2; prot=f*0.04; }
-      else if(Math.abs(p.vx)>0){ dh=p.h*1.22; pbob=Math.abs(Math.sin(p.walkF*0.4))*2.4; prot=Math.sin(p.walkF*0.4)*0.03; }
+      else if(Math.abs(p.vx)>0){ dh=p.h*1.22; var rph=p.walkF*(0.30+Math.abs(p.vx)*0.045); prot=Math.sin(rph)*0.115; pbob=Math.abs(Math.sin(rph))*3.0; psway=Math.sin(rph)*2.0; }
       else { dh=p.h*1.22; pbob=Math.sin(frame*0.06)*1.1; }
       var pdw=dh*pspr.width/pspr.height;
       ctx.save();
@@ -1027,7 +1027,7 @@ function drawSanta(p){
         if(f<0)ctx.scale(-1,1);
         ctx.drawImage(pspr,-pdw/2,-dh/2,pdw,dh);
       }else{
-        ctx.translate(Math.round(x+p.w/2),Math.round(y+p.h+pbob));
+        ctx.translate(Math.round(x+p.w/2+psway),Math.round(y+p.h+pbob));
         ctx.rotate(prot);
         if(f<0)ctx.scale(-1,1);
         ctx.drawImage(pspr,-pdw/2,-dh,pdw,dh);
@@ -1099,15 +1099,19 @@ function drawEnemy(e){
     /* 皮克斯小怪：原圖朝左，face>0 時翻轉；底部對齊碰撞框。
        程式動畫依類型：走路彈跳＋搖擺、飛行（鈴鐺）上下浮動、跳撲（襪子/禮物盒）空中前傾、
        靜止型（拐杖糖）呼吸縮放、攻擊前搖（atkT<25）前撲放大脈衝；受擊閃爍沿用上方 globalAlpha。 */
-    var edh=e.h*1.28, ebob=0, erot=0, escale=1;
-    if(e.float){ ebob=Math.sin(e.t*0.05)*3; erot=Math.sin(e.t*0.04)*0.05; }
+    var edh=e.h*1.28, ebob=0, erot=0, escale=1, esway=0;
+    if(e.float){ ebob=Math.sin(e.t*0.05)*3; erot=Math.sin(e.t*0.04)*0.07; esway=Math.sin(e.t*0.03)*2.2; }
     else if(e.still){ escale=1+Math.sin(e.t*0.07)*0.03; }
-    else if(!e.onGround&&(t==="stocking"||t==="giftbox"||t==="soldier")){ erot=e.face*0.16; }
-    else { ebob=Math.abs(Math.sin(e.t*0.22))*2.6; erot=Math.sin(e.t*0.22)*0.045; }
+    else if(!e.onGround&&(t==="stocking"||t==="giftbox"||t==="soldier")){ erot=e.face*0.16+Math.sin(e.t*0.3)*0.04; esway=Math.sin(e.t*0.3)*1.2; }
+    else {
+      var espd=Math.abs(e.vx||0)||Math.abs(e.speed||0);
+      if(espd>0.05){ var eph=e.t*(0.15+espd*0.10); erot=Math.sin(eph)*0.115; ebob=Math.abs(Math.sin(eph))*3.0; esway=Math.sin(eph)*1.8; }
+      else { escale=1+Math.sin(e.t*0.07)*0.02; }
+    }
     if(e.atkT<25&&e.atkT>0) escale*=1.1;
     var edw=edh*espr.width/espr.height*escale; edh*=escale;
     ctx.save();
-    ctx.translate(Math.round(x+e.w/2),Math.round(y+e.h+ebob));
+    ctx.translate(Math.round(x+e.w/2+esway),Math.round(y+e.h+ebob));
     ctx.rotate(erot);
     if(e.face>0)ctx.scale(-1,1);
     ctx.drawImage(espr,-edw/2,-edh,edw,edh);
@@ -1139,13 +1143,14 @@ function drawBoss(){
   if(bspr){
     /* 皮克斯 BOSS（每關專屬）：原圖朝左，face>0 時翻轉；底部對齊碰撞框。
        程式動畫：呼吸浮動＋搖擺、衝刺前傾、旋轉攻擊整張旋轉、狂暴脈衝放大；招式與行為不變。 */
-    var bdh=boss.h*1.34, brot=Math.sin(boss.t*0.06)*0.02, bscale=1;
-    if(boss.spin){ brot=boss.t*0.55; }
+    var bdh=boss.h*1.34, brot=Math.sin(boss.t*0.06)*0.02, bscale=1, bbob=Math.sin(boss.t*0.05)*2, bsway=0;
+    if(boss.spin){ brot=boss.t*0.55; bbob=0; }
     else if(Math.abs(boss.charge||0)>0.6){ brot=boss.face*-0.09; }
+    else if(Math.abs(boss.vx||0)>0.1&&boss.onGround){ var bspd=Math.abs(boss.vx), bph=boss.t*(0.13+bspd*0.09); brot=Math.sin(bph)*0.095; bbob=Math.abs(Math.sin(bph))*3.2; bsway=Math.sin(bph)*2.0; }
     if(boss.enraged) bscale=1+Math.sin(boss.t*0.3)*0.03;
     var bdw=bdh*bspr.width/bspr.height*bscale; bdh*=bscale;
     ctx.save();
-    ctx.translate(Math.round(x+boss.w/2),Math.round(y+boss.h+Math.sin(boss.t*0.05)*2));
+    ctx.translate(Math.round(x+boss.w/2+bsway),Math.round(y+boss.h+bbob));
     ctx.rotate(brot);
     if(boss.face>0)ctx.scale(-1,1);
     ctx.drawImage(bspr,-bdw/2,-bdh,bdw,bdh);

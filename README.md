@@ -114,6 +114,16 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: running sway. In Pixar style,
+  Santa and moving ground enemies now rock side to side while they
+  run — a ±6.6° tilt around the feet, synced to stride and speed,
+  with a small horizontal sway and vertical bounce — instead of
+  gliding; moving bosses sway ±5.4° while walking. Idle characters
+  keep only the gentle breathing bob, the stationary candy-cane
+  monster keeps its breathing scale, and the bell keeps its hover.
+  Pixel style, physics, collision and speeds are unchanged. Verified
+  frame by frame on the live build (rotation values recorded while
+  running, idle and boss-walking).
 - **2026-12-26 (no version change)**: full Pixar-style conversion and
   control updates. The style toggle is now "皮克斯風" (main and pause
   menus), applies to all five levels and is on by default; turning it
