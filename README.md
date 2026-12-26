@@ -114,6 +114,24 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: full-screen boss arenas, boss
+  drops, and longer levels. The boss arena is now one full screen
+  (960px): entering a boss fight locks the camera on the arena so the
+  whole screen is the boss's territory (red frame and "BOSS 地盤"
+  marker, platforms spanning the screen, the ice wall on the left
+  edge), until the boss is beaten, in all five levels. Bosses drop
+  healing (cookie/milk) and weapons while you fight them: crossing
+  75%/50%/25% health always drops one, each hit also has an 8% chance
+  (at most one drop per 3 hits), drops land on the arena floor, blink
+  and vanish after about 13 seconds, and beating the boss drops one
+  more random reward. Levels are longer: the world is 7200px wide and
+  the arena starts at 6240, so at normal running speed it takes about
+  28.6 seconds of running to reach the boss (within the requested
+  roughly 30 seconds, 25–35s range), with gift boxes, weapon spots,
+  healing, gifts, crawl tunnels, enemies and platform chains spread
+  along the longer route. Random generation, the pre-boss heal and
+  passability guarantees are unchanged. Timing is verified by the
+  run-speed calculation; per-level bot timing was not separately run.
 - **2026-12-26 (no version change)**: boss arena lock and a proper
   climbing state. When a boss spawns, a full-height ice wall seals the
   arena entrance and the player stays inside the arena — walking,

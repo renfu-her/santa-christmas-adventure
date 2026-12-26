@@ -208,7 +208,7 @@
     </div>
   </div>
 
-  <p class="foot">小怪都會攻擊：雪人丟雪球、薑餅人衝撞、聖誕襪跳撲、禮物盒自爆撲擊、鈴鐺聲波彈、拐杖糖糖果彈、聖誕樹掉松果。地形每局隨機產生，保證跳得過去，BOSS 前必有補血。進入 BOSS 區後入口會被冰牆封住，打倒 BOSS 才解除。</p>
+  <p class="foot">小怪都會攻擊：雪人丟雪球、薑餅人衝撞、聖誕襪跳撲、禮物盒自爆撲擊、鈴鐺聲波彈、拐杖糖糖果彈、聖誕樹掉松果。地形每局隨機產生，保證跳得過去，BOSS 前必有補血。每關約 30 秒路程才到 BOSS 區；進入後鏡頭鎖定、整個螢幕都是 BOSS 的地盤，入口被冰牆封住，打倒才解除。BOSS 受傷會隨機掉落補血（餅乾／牛奶）和武器，掉落物約 13 秒後消失，打倒 BOSS 還會再掉一份獎勵。</p>
 </div>
 
 <script>
@@ -289,7 +289,7 @@ var LEVELS=[
   {name:"玩具工廠",boss:"胡桃鉗國王",bossHp:62,sky:"#2b3038",far:"#39404c",ground:"#525d6e",groundTop:"#8b96a8",accent:"#9c8438"},
   {name:"北極禮物倉庫",boss:"坎卜斯・黑聖誕魔王",bossHp:85,sky:"#2a2440",far:"#372f56",ground:"#4a4470",groundTop:"#a8c4e0",accent:"#5f7fa6"}
 ];
-var WORLD_W=3400, GROUND_Y=470, ARENA_X=2880, ARENA_LOCK_X=ARENA_X-60;
+var ARENA_W=960, ARENA_X=6240, WORLD_W=ARENA_X+ARENA_W, GROUND_Y=470, ARENA_LOCK_X=ARENA_X;
 
 /* ================= 遊戲狀態 ================= */
 var canvas=document.getElementById("game"), ctx=canvas.getContext("2d");
@@ -331,39 +331,42 @@ function genLevel(lv,seed){
     px+=irand(r,120,190);
     py=clamp(py+irand(r,-72,72),GROUND_Y-218,GROUND_Y-84);
   }
-  /* BOSS 區平台（躲攻擊用） */
-  oneways.push({x:ARENA_X+90,y:GROUND_Y-108,w:120,h:12});
-  oneways.push({x:ARENA_X+300,y:GROUND_Y-196,w:120,h:12});
-  oneways.push({x:ARENA_X+90,y:GROUND_Y-268,w:110,h:12});
-  ladders.push({x:ARENA_X+140,y:GROUND_Y-108,w:20,h:108});
+  /* BOSS 區平台（全屏競技場：平台橫跨整個 960px 螢幕，供躲避與跳躍） */
+  oneways.push({x:ARENA_X+70,y:GROUND_Y-108,w:120,h:12});
+  oneways.push({x:ARENA_X+290,y:GROUND_Y-196,w:120,h:12});
+  oneways.push({x:ARENA_X+510,y:GROUND_Y-108,w:120,h:12});
+  oneways.push({x:ARENA_X+730,y:GROUND_Y-196,w:120,h:12});
+  oneways.push({x:ARENA_X+400,y:GROUND_Y-284,w:130,h:12});
+  ladders.push({x:ARENA_X+120,y:GROUND_Y-108,w:20,h:108});
+  ladders.push({x:ARENA_X+780,y:GROUND_Y-196,w:20,h:196});
   /* 低通道：上方橫樑＋下方蹲下通道（淨高 34px，蹲下高 30px 可鑽過），只放在夠長的地面段上，主路線不會被堵死 */
   var groundSegs=solids.filter(function(s){return s.ground&&s.w>=300&&s.x>=140&&s.x+s.w<=ARENA_X-60;});
   var usedSegs=[];
-  for(var ti=0;ti<2&&ti<groundSegs.length;ti++){
+  for(var ti=0;ti<3&&ti<groundSegs.length;ti++){
     var seg=groundSegs[Math.floor((ti+0.5)*groundSegs.length/2)];
     if(!seg||usedSegs.indexOf(seg)>=0) continue;
     usedSegs.push(seg);
     var tx=seg.x+irand(r,24,Math.max(25,seg.w-190));
     solids.push({x:tx,y:GROUND_Y-70,w:150,h:36,tunnel:true});
   }
-  /* 禮物箱 */
-  for(var i=0;i<6;i++){
+  /* 禮物箱（密度配合拉長至約 30 秒的路線） */
+  for(var i=0;i<10;i++){
     boxes.push({x:irand(r,320,ARENA_X-220),y:GROUND_Y-30,w:30,h:30,opened:false});
   }
-  oneways.forEach(function(p){ if(r()<0.3) boxes.push({x:p.x+p.w/2-15,y:p.y-30,w:30,h:30,opened:false}); });
+  oneways.forEach(function(p){ if(p.x<ARENA_X&&r()<0.22) boxes.push({x:p.x+p.w/2-15,y:p.y-30,w:30,h:30,opened:false}); });
   /* 武器掉落點 */
-  for(var j=0;j<4;j++){
+  for(var j=0;j<8;j++){
     var wk=DROP_POOL[irand(r,0,DROP_POOL.length-1)];
     pickups.push({kind:"weapon",wk:wk,x:irand(r,340,ARENA_X-260),y:GROUND_Y-26,w:26,h:26,bob:r()*6});
   }
   /* 沿路補血隨機 */
-  for(var k=0;k<3;k++){
+  for(var k=0;k<6;k++){
     pickups.push({kind:r()<0.5?"cookie":"milk",x:irand(r,300,ARENA_X-240),y:GROUND_Y-26,w:26,h:26,bob:r()*6});
   }
   /* BOSS 前必有補血 */
   pickups.push({kind:r()<0.5?"milk":"cookie",x:ARENA_X-120,y:GROUND_Y-26,w:26,h:26,bob:0,preBoss:true});
   /* 禮物（送出計數） */
-  for(var g=0;g<5;g++) pickups.push({kind:"gift",x:irand(r,260,ARENA_X-200),y:GROUND_Y-26,w:24,h:24,bob:r()*6});
+  for(var g=0;g<9;g++) pickups.push({kind:"gift",x:irand(r,260,ARENA_X-200),y:GROUND_Y-26,w:24,h:24,bob:r()*6});
   /* 小怪出生點（不在主角臉上、不在 BOSS 區） */
   var types=["snowman","ginger","stocking","giftbox","bell","candycane","tree"];
   var ex=420;
@@ -427,11 +430,31 @@ function makeEnemy(type,x,y,r){
 /* ================= BOSS ================= */
 function spawnBoss(){
   var L=LEVELS[level-1];
-  boss={x:ARENA_X+330,y:GROUND_Y-96,w:84,h:96,vx:0,vy:0,hp:L.bossHp,maxHp:L.bossHp,
-    face:-1,t:0,atkT:110,pat:0,active:true,flash:0,charge:0,onGround:true,enraged:false};
-  arenaLocked=true; /* BOSS 出現即封鎖競技場入口，玩家只能在區內打 */
+  boss={x:ARENA_X+680,y:GROUND_Y-96,w:84,h:96,vx:0,vy:0,hp:L.bossHp,maxHp:L.bossHp,
+    face:-1,t:0,atkT:110,pat:0,active:true,flash:0,charge:0,onGround:true,enraged:false,
+    hitsSinceDrop:0,dropStages:[0.75,0.5,0.25],dropCount:0};
+  arenaLocked=true; /* BOSS 出現即封鎖競技場入口，鏡頭鎖定全屏競技場，玩家只能在區內打 */
+  camX=ARENA_X;
   updateBossBar();
   SFX.bossHit();
+}
+/* BOSS 隨機掉落：補血（餅乾/牛奶）或武器（6 種進階武器隨機），掉在競技場內地面、玩家撿得到，約 13 秒後消失 */
+function spawnBossDrop(forceKind){
+  if(!boss) return null;
+  var kind=forceKind||(Math.random()<0.5?"heal":"weapon");
+  var dx=clamp(boss.x+boss.w/2-13+irand(Math.random,-80,80),ARENA_X+24,WORLD_W-52);
+  var it;
+  if(kind==="heal"){
+    it={kind:Math.random()<0.5?"cookie":"milk",x:dx,y:GROUND_Y-26,w:26,h:26,bob:0,bossDrop:true,ttl:780};
+  }else{
+    var wk=DROP_POOL[irand(Math.random,0,DROP_POOL.length-1)];
+    it={kind:"weapon",wk:wk,x:dx,y:GROUND_Y-26,w:26,h:26,bob:0,bossDrop:true,ttl:780};
+  }
+  pickups.push(it);
+  if(boss) boss.dropCount++;
+  floatText(dx,GROUND_Y-64,it.kind==="weapon"?"BOSS 掉落武器!":"BOSS 掉落補血!");
+  spawnParts(dx+13,GROUND_Y-20,8,"#ffe066");
+  return it;
 }
 function updateBossBar(){
   var bar=document.getElementById("bossbar");
@@ -530,13 +553,33 @@ function killEnemy(e){
 }
 function hurtBoss(dmg){
   if(!boss||!boss.active)return;
+  var prevRatio=boss.hp/boss.maxHp;
   boss.hp-=dmg; boss.flash=5; SFX.bossHit(); updateBossBar();
   if(boss.hp<=0){
     boss.active=false; arenaLocked=false; score+=1000*level; giftsDelivered+=5;
     spawnParts(boss.x+boss.w/2,boss.y+boss.h/2,40,"#ffffff");
     spawnParts(boss.x+boss.w/2,boss.y+boss.h/2,20,"#ffe066");
+    /* 打倒獎勵：再隨機掉一份（武器或補血），停留久一點讓玩家撿完再過關 */
+    var reward=spawnBossDrop();
+    if(reward) reward.ttl=3600;
+    floatText(boss.x,GROUND_Y-110,"打倒獎勵掉落!");
     SFX.boom(); SFX.clear(); updateBossBar(); updateHUD();
-    setTimeout(levelCleared,1200);
+    setTimeout(levelCleared,3000);
+    return;
+  }
+  /* 受傷階段掉落：跨過 75%/50%/25% 血量階段必掉一次（補血/武器隨機） */
+  var newRatio=boss.hp/boss.maxHp;
+  var staged=false;
+  if(boss.dropStages){
+    for(var si=0;si<boss.dropStages.length;si++){
+      var th=boss.dropStages[si];
+      if(prevRatio>th&&newRatio<=th){ spawnBossDrop(); boss.hitsSinceDrop=0; staged=true; break; }
+    }
+  }
+  /* 每次受傷隨機掉落：8% 機率，且距上次掉落至少 3 次命中，避免無限補血 */
+  if(!staged){
+    boss.hitsSinceDrop=(boss.hitsSinceDrop||0)+1;
+    if(boss.hitsSinceDrop>=3&&Math.random()<0.08){ spawnBossDrop(); boss.hitsSinceDrop=0; }
   }
 }
 function hurtPlayer(fromX){
@@ -724,8 +767,9 @@ function update(){
       updateHUD();
     }
   });
-  /* 拾取 */
+  /* 拾取（BOSS 掉落物有時限，逾時消失） */
   pickups=pickups.filter(function(it){
+    if(it.bossDrop&&it.ttl!==undefined){ it.ttl--; if(it.ttl<=0){ spawnParts(it.x+13,it.y+13,4,"#cfd6e4"); return false; } }
     if(!overlap(p,it))return true;
     if(it.kind==="cookie"||it.kind==="milk"){
       if(p.hearts<5){ p.hearts++; SFX.heal(); floatText(it.x,it.y-6,"+1 ♥"); }
@@ -777,8 +821,8 @@ function update(){
     }
   });
   enemies=enemies.filter(function(e){return !e.dead||e.flash>0;});
-  /* BOSS 觸發 */
-  if(!boss&&p.x>ARENA_X-60) spawnBoss();
+  /* BOSS 觸發：踏入全屏競技場左緣才觸發 */
+  if(!boss&&p.x>=ARENA_X) spawnBoss();
   if(boss&&boss.active){
     var b=boss; b.t++; if(b.flash>0)b.flash--;
     if(b.charge!==0){ b.vx=b.charge; if(Math.abs(b.charge)>0)b.charge*=0.94; if(Math.abs(b.charge)<0.4){b.charge=0;b.spin=false;} }
@@ -786,6 +830,7 @@ function update(){
     b.face=p.x>b.x?1:-1;
     physics(b,dt,false);
     if(b.x<ARENA_X+10)b.x=ARENA_X+10;
+    if(b.x>WORLD_W-b.w-10)b.x=WORLD_W-b.w-10;
     if(b.shockOnLand&&b.onGround){ b.shockOnLand=false; shockwave(1); shockwave(-1); SFX.boom(); }
     var interval=b.enraged?78:118;
     if(b.atkT--<=0){ b.atkT=interval; bossAttack(); }
@@ -815,7 +860,9 @@ function update(){
   /* 粒子與浮字 */
   parts=parts.filter(function(pt){ pt.x+=pt.vx; pt.y+=pt.vy; pt.vy+=0.08; return --pt.life>0; });
   floaters=floaters.filter(function(f){ f.y-=0.7; return --f.life>0; });
-  camX=clamp(p.x-380,0,WORLD_W-960);
+  /* 鏡頭：BOSS 戰鎖定在全屏競技場（整個畫面都是 BOSS 地盤），平時跟隨玩家 */
+  if(arenaLocked) camX=ARENA_X;
+  else camX=clamp(p.x-380,0,WORLD_W-960);
 }
 function explode(pr){ spawnParts(pr.x,pr.y,10,"#ffb35c"); SFX.boom();
   enemies.forEach(function(e){ if(!e.dead&&Math.abs(e.x-pr.x)<pr.aoe&&Math.abs(e.y-pr.y)<pr.aoe) hurtEnemy(e,1); });
@@ -933,11 +980,13 @@ function drawBoss(){
   ctx.globalAlpha=1;
 }
 function drawPickup(it){
+  if(it.bossDrop&&it.ttl!==undefined&&it.ttl<180&&Math.floor(frame/5)%2===0) ctx.globalAlpha=0.3; /* 即將消失閃爍 */
   var x=it.x-camX, y=it.y+Math.sin(frame*0.08+it.bob)*3;
   if(it.kind==="cookie"){ ctx.fillStyle="#c98d54"; ctx.beginPath(); ctx.arc(x+13,y+13,11,0,7); ctx.fill(); R(x+8,y+8,3,3,"#5a3a1e"); R(x+15,y+14,3,3,"#5a3a1e"); R(x+10,y+17,3,3,"#5a3a1e"); R(x+17,y+7,3,3,"#5a3a1e"); }
   else if(it.kind==="milk"){ R(x+7,y+6,12,18,"#eef4fb"); R(x+10,y+1,6,6,"#eef4fb"); R(x+10,y,6,3,"#c8402f"); R(x+7,y+12,12,5,"#7db3e8"); }
   else if(it.kind==="gift"){ R(x+2,y+6,20,17,"#c8402f"); R(x+10,y+6,4,17,"#e8b64c"); R(x+2,y+13,20,4,"#e8b64c"); R(x+6,y,5,6,"#e8b64c"); R(x+13,y,5,6,"#e8b64c"); }
   else if(it.kind==="weapon"){ R(x-3,y-5,32,32,"rgba(232,182,76,.25)"); drawWeaponIcon(it.wk,x+4,y+4,1,false); }
+  ctx.globalAlpha=1;
 }
 function render(){
   drawBG();
@@ -971,6 +1020,13 @@ function render(){
       R(wx+1,22,4,10,"#a9cff2"); R(wx+7,16,4,16,"#cfe6fa"); R(wx+12,22,4,10,"#a9cff2"); /* 頂部冰錐 */
       R(wx-3,GROUND_Y-5,22,7,"#eef6fd"); /* 牆腳積雪 */
     }
+  }
+  /* 全屏競技場標示：鎖定時整個畫面邊框都是 BOSS 地盤 */
+  if(arenaLocked&&boss&&boss.active){
+    R(0,0,960,6,"#c8402f"); R(0,534,960,6,"#c8402f"); R(954,0,6,540,"#c8402f");
+    ctx.fillStyle="rgba(200,64,47,.9)"; ctx.fillRect(360,10,240,26);
+    ctx.fillStyle="#fff"; ctx.font="bold 15px 'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign="center";
+    ctx.fillText("👹 BOSS 地盤 👹",480,28);
   }
   pickups.forEach(drawPickup);
   boxes.forEach(function(b){ if(b.opened)return; var x=b.x-camX;
@@ -1088,12 +1144,13 @@ window.SANTA_GAME={
   get state(){return state;}, get player(){return player;}, get boss(){return boss;},
   get level(){return level;}, get settings(){return settings;}, get keys(){return keys;},
   get arenaLocked(){return arenaLocked;}, get lockX(){return ARENA_LOCK_X;}, get arenaX(){return ARENA_X;},
+  get camX(){return camX;}, get worldW(){return WORLD_W;}, get arenaW(){return ARENA_W;}, get frame(){return frame;},
   data:function(){ return {solids:solids,oneways:oneways,ladders:ladders,pickups:pickups,enemies:enemies}; },
   start:function(){ score=0; giftsDelivered=0; startLevel(1,false); },
   genLevelSafe:genLevelSafe, validateLevel:validateLevel,
   testSeeds:function(n){ var ok=0; for(var i=0;i<n;i++){ if(genLevel(1,1000+i*137)) ok++; } genLevelSafe(level,levelSeed); return ok+"/"+n; },
   giveWeapon:giveWeapon, switchWeapon:switchWeapon, attack:attack,
-  hurtPlayer:hurtPlayer, spawnBoss:spawnBoss, hurtBoss:hurtBoss,
+  hurtPlayer:hurtPlayer, spawnBoss:spawnBoss, hurtBoss:hurtBoss, spawnBossDrop:spawnBossDrop,
   counts:function(){ return {enemies:enemies.length,pickups:pickups.length,oneways:oneways.length,ladders:ladders.length,
     preBoss:pickups.some(function(p){return p.preBoss;})}; }
 };
