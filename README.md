@@ -114,6 +114,16 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: climbing is now a true back
+  view. The side-angled climb image is replaced by two straight
+  back-view frames (hat back, white hair down the back, no side
+  angle) that alternate every 13px of vertical travel — left hand/
+  left foot, then right hand/right foot — and hold when still. The
+  frames are never flipped or rotated, stay centred on the ladder,
+  and no weapon is drawn while climbing (both hands on the ladder).
+  Verified by recomputing the keying on the embedded frames and a
+  composite at real draw size; a live on-ladder capture was not
+  obtainable with the probe tools.
 - **2026-12-26 (no version change)**: Santa's run cycle redone with
   four distinct key poses. The 8-frame sheet mostly alternated two
   poses, so running looked like two angles flipping; it is replaced
