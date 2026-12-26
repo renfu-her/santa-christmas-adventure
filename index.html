@@ -190,6 +190,29 @@
     .overlay{padding-top:calc(10px + env(safe-area-inset-top,0px));}
   }
   .foot{margin-top:10px;font-size:13px;color:#8d99b0;text-align:center;line-height:1.6;}
+  /* 手機橫向專用提示：預設不顯示，僅手持裝置直向時全螢幕蓋住（見下方 media query） */
+  #rotatePrompt{
+    display:none;position:fixed;inset:0;z-index:999;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:#141a28;color:var(--ink);padding:24px 22px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    overflow:hidden;
+  }
+  #rotatePrompt .rp-title{font-size:clamp(22px,6vw,32px);margin:18px 0 10px;color:#fff;letter-spacing:1px;text-shadow:2px 2px 0 var(--red);line-height:1.3;}
+  #rotatePrompt .rp-main{font-size:clamp(18px,5.2vw,24px);font-weight:700;line-height:1.5;margin:6px 0;color:#fff;max-width:420px;}
+  #rotatePrompt .rp-sub{font-size:15px;line-height:1.6;margin:4px 0 0;color:#c9d2e2;max-width:420px;}
+  .rp-icon{display:flex;align-items:center;justify-content:center;height:96px;}
+  .rp-phone{
+    width:46px;height:76px;border:3px solid #fff;border-radius:9px;position:relative;flex:none;
+    animation:rpTurn 2.2s ease-in-out infinite;
+  }
+  .rp-phone:after{content:"";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:14px;height:3px;border-radius:2px;background:var(--gold);}
+  @keyframes rpTurn{0%,25%{transform:rotate(0deg);}65%,100%{transform:rotate(90deg);}}
+  @media (prefers-reduced-motion: reduce){ .rp-phone{animation:none;transform:rotate(90deg);} }
+  /* 判斷基準：直向（高>寬）且寬度 ≤900px 的窄螢幕／手持裝置。桌機一般橫向寬視窗（寬>高 或 >900px）不會命中。 */
+  @media (orientation:portrait) and (max-width:900px){
+    #rotatePrompt{display:flex;}
+    body.rotate-blocked{overflow:hidden;}
+  }
 </style>
 </head>
 <body>
@@ -219,7 +242,7 @@
       <button class="btn" id="startBtn">▶ 開始送禮物</button>
       <p class="bosslist">第 1 關 雪原村莊・巨型雪人王　｜　第 2 關 薑餅屋森林・薑餅巨人<br/>
       第 3 關 聖誕市集・聖誕樹魔王　｜　第 4 關 玩具工廠・胡桃鉗國王　｜　第 5 關 北極禮物倉庫・坎卜斯</p>
-      <p class="ctrls touchhint">📱 手機／平板：用畫面下方的按鈕玩——左手 ◀ ▶ 移動＋滾／下爬，右手 跳／打／上爬／武器／⏸ 暫停，兩手可以同時按。</p>
+      <p class="ctrls touchhint">📱 手機／平板：請先將手機橫放，再用畫面下方的按鈕玩——左手 ◀ ▶ 移動＋滾／下爬，右手 跳／打／上爬／武器／⏸ 暫停，兩手可以同時按。</p>
       <p class="ctrls">
         <b>A</b>/<b>D</b> 或 <b>←</b>/<b>→</b> 移動　<b>W</b>/<b>↑</b> 跳　<b>S</b>/<b>↓</b> 滾動前進（鑽低通道）<br/>
         梯子旁 <b>W</b>/<b>S</b> 上下爬　<b>F</b> 攻擊　<b>Q</b> 切換武器　<b>空白鍵</b>/<b>Esc</b> 暫停<br/>
@@ -310,6 +333,14 @@
 
   <p class="foot">小怪都會攻擊：雪人丟雪球、薑餅人衝撞、聖誕襪跳撲、禮物盒自爆撲擊、鈴鐺聲波彈、拐杖糖糖果彈、聖誕樹掉松果。地形每局隨機產生，保證跳得過去，BOSS 前必有補血。每關約 30 秒路程才到 BOSS 區；進入後鏡頭鎖定、整個螢幕都是 BOSS 的地盤，入口被冰牆封住，打倒才解除。BOSS 受傷會隨機掉落補血（餅乾／牛奶）和武器，掉落物約 13 秒後消失，打倒 BOSS 還會再掉一份獎勵。</p>
 </div>
+
+  <!-- 手機直向提示：全螢幕覆蓋，橫放後自動消失（CSS media query + JS 暫停邏輯） -->
+  <div id="rotatePrompt" role="dialog" aria-modal="true" aria-hidden="true" aria-label="請將手機橫放">
+    <div class="rp-icon" aria-hidden="true"><div class="rp-phone"></div></div>
+    <h1 class="rp-title">🎅 聖誕老公公大冒險</h1>
+    <p class="rp-main">📱 請將手機橫放，橫向玩起來比較舒服</p>
+    <p class="rp-sub">把手機轉成橫向，就能繼續送禮物囉！</p>
+  </div>
 
 <script>
 "use strict";
@@ -1724,7 +1755,7 @@ bindToggle("m-sfx","sfx"); bindToggle("p-sfx","sfx");
 ["m-pixar","p-pixar"].forEach(function(id){ var el=document.getElementById(id); if(!el)return;
   el.addEventListener("click",function(){ pixarOn=!pixarOn; ac(); syncPixar(); }); });
 syncPixar();
-document.getElementById("startBtn").addEventListener("click",function(){ ac(); score=0; giftsDelivered=0; startLevel(1,false); });
+document.getElementById("startBtn").addEventListener("click",function(){ if(typeof isRotateBlocked==="function"&&isRotateBlocked())return; ac(); score=0; giftsDelivered=0; startLevel(1,false); });
 document.getElementById("giftBtn").addEventListener("click",function(){ ac(); giftAt=0; proceedEnding(); });
 document.getElementById("resumeBtn").addEventListener("click",resumeGame);
 document.getElementById("restartBtn").addEventListener("click",function(){ startLevel(level,true); });
@@ -1735,9 +1766,39 @@ document.getElementById("failMenuBtn").addEventListener("click",function(){ ac()
 document.getElementById("againBtn").addEventListener("click",function(){ score=0; giftsDelivered=0; startLevel(1,false); });
 document.getElementById("endMenuBtn").addEventListener("click",goMenu);
 
+/* ================= 手機橫向專用 =================
+   直向（高>寬）且寬 ≤900px 時：#rotatePrompt 由 CSS 全螢幕顯示（z-index 999，蓋住選單／遊戲／面板／觸控按鈕），
+   這裡同步凍結遊戲：主迴圈不 update（等同自動暫停，不改變原本 state）、音樂停、按鍵清除；
+   轉回橫向時提示自動消失，若原本在遊玩中就恢復音樂與遊玩，原本在選單／暫停／面板則維持原狀態。
+   桌機一般橫向寬視窗不會命中 media query，不受影響。 */
+var rotateBlocked=false;
+var rotateMq=window.matchMedia("(orientation: portrait) and (max-width: 900px)");
+function isRotateBlocked(){ return !!(rotateMq&&rotateMq.matches); }
+function checkRotate(){
+  var blocked=isRotateBlocked();
+  var el=document.getElementById("rotatePrompt");
+  if(el) el.setAttribute("aria-hidden",blocked?"false":"true");
+  document.body.classList.toggle("rotate-blocked",blocked);
+  if(blocked&&!rotateBlocked){
+    rotateBlocked=true;
+    Object.keys(keys).forEach(function(k){ keys[k]=false; });
+    stopMusic();
+  }else if(!blocked&&rotateBlocked){
+    rotateBlocked=false;
+    Object.keys(keys).forEach(function(k){ keys[k]=false; });
+    if(state==="playing") startMusic();
+  }
+}
+window.addEventListener("resize",checkRotate);
+window.addEventListener("orientationchange",function(){ setTimeout(checkRotate,60); });
+if(rotateMq.addEventListener) rotateMq.addEventListener("change",checkRotate);
+else if(rotateMq.addListener) rotateMq.addListener(checkRotate);
+checkRotate();
+
 /* ================= 主迴圈 ================= */
 function loop(){
-  if(state==="playing") update();
+  if(rotateBlocked){ /* 直向提示中：凍結遊玩與失敗演出，只渲染當前畫面 */
+  }else if(state==="playing") update();
   else if(state==="dying") updateDeath();
   else if(state==="ending"){ frame++; parts=parts.filter(function(pt){ pt.x+=pt.vx; pt.y+=pt.vy; return --pt.life>0; }); }
   render();
@@ -1751,6 +1812,8 @@ loop();
 /* ================= 測試掛鉤（供自動驗證） ================= */
 window.SANTA_GAME={
   get state(){return state;}, get player(){return player;}, get boss(){return boss;}, get deathPhase(){return deathPhase;},
+  get rotateBlocked(){return rotateBlocked;}, isRotateBlocked:isRotateBlocked, checkRotate:checkRotate,
+  rotateVisible:function(){ var el=document.getElementById("rotatePrompt"); if(!el)return false; return window.getComputedStyle(el).display!=="none"; },
   failVisible:function(){ var el=document.getElementById("failMenu"); return !!el&&!el.classList.contains("hidden"); },
   get level(){return level;}, get settings(){return settings;}, get keys(){return keys;},
   get arenaLocked(){return arenaLocked;}, get lockX(){return ARENA_LOCK_X;}, get arenaX(){return ARENA_X;},

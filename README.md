@@ -114,6 +114,16 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: phones are landscape-only.
+  On touch devices in portrait (height > width, width ≤ 900px) a
+  full-screen prompt 「📱 請將手機橫放，橫向玩起來比較舒服」
+  covers the game and play freezes (loop paused, music stopped,
+  keys cleared, start blocked); rotating back to landscape dismisses
+  it and resumes exactly where things were (playing resumes, menus
+  and panels stay as they were). Desktop windows are unaffected.
+  Three new screenshots from the real game were added under
+  `screenshots/` (start of level 1, the fail panel, and the final
+  gift scene) for the release post.
 - **2026-12-26 (no version change)**: mobile UI pass. The nine touch
   buttons are now 58px round buttons (52px on very narrow screens,
   54px in landscape) in fixed grid groups that cannot overflow or
