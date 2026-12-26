@@ -114,6 +114,20 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: level 1 Pixar-style DEMO. A
+  "皮克斯風 DEMO" toggle in the main and pause menus (off by default)
+  reskins level 1 only with drawn 2D Pixar-style artwork: the Snow
+  Village background becomes a wide illustrated night scene with slow
+  parallax scrolling, and Santa, the snowman enemy and the Giant
+  Snowman King use illustrated sprites (magenta-background images
+  chroma-keyed to transparency at load, downsized before embedding;
+  the game stays a single HTML file). Other enemies and levels 2–5
+  keep the pixel look, and turning the toggle off restores the pixel
+  look everywhere; gameplay, physics and progress are unaffected.
+  Verified on the live build for the menu, Santa and snowman sprites
+  and the toggle-off restore; the boss sprite uses the same drawing
+  path and was checked as a composite at real draw size, not in a live
+  boss fight.
 - **2026-12-26 (no version change)**: the gift-ending scene now uses a
   drawn illustration instead of the hand-drawn SVG. Ren asked for a
   comic-style image of the game's own Santa (same red suit, white
