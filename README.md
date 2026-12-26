@@ -114,6 +114,18 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: Santa's run cycle redone with
+  four distinct key poses. The 8-frame sheet mostly alternated two
+  poses, so running looked like two angles flipping; it is replaced
+  by four separately drawn frames — stride landing, passing pose,
+  opposite stride, airborne — cycled in order, distance-driven (one
+  frame every 24px, a full cycle every 96px), sharing one crop box so
+  the landing frames touch the ground and the airborne frame floats
+  slightly. The 8-frame sheet is removed. Enemy sheets, bosses and
+  everything else are unchanged. The four frames were measured
+  pairwise-different and the frame order/indexing verified in code;
+  mid-run screenshots remain unobtainable with the probe tools
+  (cannot hold a key), as before.
 - **2026-12-26 (no version change)**: real frame-by-frame run cycles.
   In Pixar style, Santa's run is now the 8-frame run-cycle sheet
   (frame changes are driven by distance travelled, left-facing flips,
