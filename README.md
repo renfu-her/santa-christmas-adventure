@@ -114,6 +114,25 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: boss arena lock and a proper
+  climbing state. When a boss spawns, a full-height ice wall seals the
+  arena entrance and the player stays inside the arena — walking,
+  knockback, jumping, dropping through platforms and pit respawns
+  cannot cross the line — until the boss is beaten or the level
+  restarts; the pre-boss heal stays outside the wall so it can be
+  picked up first. Ladders are now a real climb state: align with a
+  ladder (centre within ±16px) and press up/down to climb, including
+  climbing down from a platform top level with the ladder top; while
+  climbing, horizontal movement and gravity are locked, reaching the
+  top steps onto the platform, reaching the bottom lands on the
+  ground, and left/right (or jump) leaves the ladder midway. Aligned
+  with a ladder, ↓ climbs; not aligned, ↓ keeps the previous
+  drop-through behaviour. Santa now has a climbing pose: back to the
+  ladder, arms alternately gripping the rungs and feet alternately
+  stepping, animated frame by frame. Verified with physics simulation:
+  150 level validations, 52 ladders climbed up/down/exited midway,
+  boss-lock tests on 3 seeds, plus regression of the earlier
+  drop-through and crawl-tunnel fixes.
 - **2026-12-26 (no version change)**: fixed three "cannot get through"
   spots found in playtesting. Dropping through a one-way platform no
   longer gets intercepted by the ladder on that platform (about 45% of
