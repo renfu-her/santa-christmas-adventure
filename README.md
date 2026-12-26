@@ -114,6 +114,24 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: Mario-style death, more
+  enemies, style toggle removed. When Santa's hearts reach zero the
+  game freezes for about half a second (enemies, boss, bullets and
+  music stop, input locks), Santa pops straight up in his jump pose,
+  then falls through the platforms and off the bottom of the screen
+  while a short descending WebAudio jingle plays (gated by the
+  character-sound toggle); a "💔 送禮物失敗了" panel then shows the
+  run's score and gifts with buttons to retry the level at full
+  health or return to the main menu — no more instant auto-restart.
+  Pit falls with hearts left still return Santa to a platform; a pit
+  fall at one heart goes to the fail panel. Enemy counts rise by
+  roughly half and spread along the whole route (measured: level 1
+  24–27 vs about 17 before, level 5 35–39), mixed across all seven
+  types, still avoiding the spawn safe zone, ladder centres and
+  crawl-tunnel mouths, with the pre-boss heal and passability
+  guarantee intact (20/20 seeds). The Pixar-style toggle is removed
+  from the main and pause menus: the game is always in the 2D
+  Pixar style now.
 - **2026-12-26 (no version change)**: climbing is now a true back
   view. The side-angled climb image is replaced by two straight
   back-view frames (hat back, white hair down the back, no side
