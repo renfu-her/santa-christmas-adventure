@@ -91,7 +91,7 @@ number of gifts delivered, and play-again / main-menu buttons.
 | --- | --- |
 | Move | A / D or ← / → |
 | Jump | W or ↑ |
-| Crouch / crawl | S or ↓ |
+| Roll (was crouch) | S or ↓ |
 | Climb ladder / rope | W / S next to a ladder |
 | Attack (manual) | F |
 | Switch weapon | Q |
@@ -114,6 +114,31 @@ https://renfu-her.github.io/santa-christmas-adventure/
 
 ## Changelog
 
+- **2026-12-26 (no version change)**: full Pixar-style conversion and
+  control updates. The style toggle is now "皮克斯風" (main and pause
+  menus), applies to all five levels and is on by default; turning it
+  off restores the pixel look. Santa switches artwork by state: run,
+  jump (santa-jump), climbing (santa-climb, with step-by-step sway
+  while moving up/down), and **rolling replaces crouching** — press ↓
+  to roll (santa-roll, the sprite rotates as it moves; roll height
+  matches the old crouch height, so crawl tunnels and drop-throughs
+  work as before, and the help text now says 滾動）. All seven enemies
+  and all five bosses use illustrated artwork with code animation
+  (walking bounce, floating hover, pounce tilts, attack lunges and
+  pulses). Each level has its own illustrated background with
+  parallax, and platforms/ground are drawn per level theme (snowy
+  planks, cookie wood, market boards, factory metal, ice-and-crate).
+  The ending DEMO preview button and demo flow are removed: the gift
+  scene appears only when the final boss is really beaten, followed
+  by the real-score Winner screen. Touch controls are complete on
+  handheld devices: nine buttons (left, right, roll, climb down,
+  climb up, weapon, attack, jump, pause) in two rows. All gameplay
+  guarantees are unchanged (random passable terrain, boss arena lock
+  and drops, roughly 30 seconds to the boss, weapon caps and Auto,
+  5 hearts, separate music/sound toggles). Verified with live
+  screenshots of every state and physics regression (20/20 seeds,
+  roll-through tunnels, drop-through, climbing, boss lock, touch
+  simulation at 390px with no overflow).
 - **2026-12-26 (no version change)**: level 1 Pixar-style DEMO. A
   "皮克斯風 DEMO" toggle in the main and pause menus (off by default)
   reskins level 1 only with drawn 2D Pixar-style artwork: the Snow
